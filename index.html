@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="assets/ikon.png"><link rel="apple-touch-icon" href="assets/ikon.png">
+<title>SORA: Lapor dan pantau lingkungan Indonesia</title>
+<meta name="description" content="SORA membantu warga melaporkan sampah, jalan rusak, lampu mati, dan masalah lingkungan lain, lalu memantau penanganannya di peta secara langsung.">
+<link rel="stylesheet" href="style.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet.min.css">
+<link rel="stylesheet" href="vendor/MarkerCluster.min.css">
+<link rel="stylesheet" href="vendor/MarkerCluster.Default.min.css">
+<link rel="stylesheet" href="warna.css">
+<body>
+<header class="nb">
+ <button class="nbB nbLogo" id="bLogo" aria-label="SORA, ke beranda"><img src="assets/logo-putih.png" alt="" width="40" height="40"></button>
+ <div class="nbB nbTengah"><svg class="nbL" viewBox="-10 -32 20 64" aria-hidden="true"><path d="M-9.7-22.9A13.9 13.9 0 0 0 9.7-22.9V22.9A13.9 13.9 0 0 0-9.7 22.9Z"/></svg><nav aria-label="Menu utama">
+ <button data-v="peta" aria-current="page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>Peta</span></button>
+ <button data-v="lapor"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/></svg><span>Lapor</span></button>
+ <button data-v="daftar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01"/></svg><span>Laporan</span></button>
+ <button data-v="giat"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span>Kegiatan</span></button>
+ <button data-v="lain"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg><span>Lainnya</span></button>
+</nav></div>
+ <div class="nbB nbAkun"><svg class="nbL" viewBox="-10 -32 20 64" aria-hidden="true"><path d="M-9.7-22.9A13.9 13.9 0 0 0 9.7-22.9V22.9A13.9 13.9 0 0 0-9.7 22.9Z"/></svg>
+  <button id="bAkun">Masuk</button>
+  <div id="mAkun" class="mA" hidden>
+   <button data-m="profil"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6Z"/></svg><span>Profil</span></button>
+   <button data-m="laporan"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M8 12h8M8 16h5"/></svg><span>Laporan saya</span></button>
+   <button data-m="giat"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15H3l1.500-2.500A7 7 0 1 1 15 7"/><circle cx="15.500" cy="14.500" r="5.500"/><path d="m19.500 18.500 1.500 2.500h-5.500"/></svg><span>Komunitas</span></button>
+   <button id="bBell"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.500 7 2.500 8h-17C3.500 16 6 15 6 9M10 21h4"/></svg><span>Notifikasi</span><i class="mT" id="bn" hidden>0</i></button>
+   <button id="bPanel" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6ZM9 12l2 2 4-4"/></svg><span id="bPanelT"></span><i class="mT" id="bPanelL"></i></button>
+   <button data-besar aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="6"/><circle cx="8" cy="12" r="6"/></svg><span>Huruf besar</span></button>
+   <hr>
+   <button data-m="bantuan"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v5M12 8h.01"/></svg><span>Pusat bantuan</span></button>
+   <button data-m="keluar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8M10 12h11M17 8l4 4-4 4"/></svg><span>Keluar</span></button>
+  </div>
+ </div>
+</header>
+<main>
+<div id="mati" class="card warn" role="alert" hidden><b>SORA belum termuat lengkap.</b><p>Periksa internet Anda, lalu muat ulang halaman.</p><button class="a" onclick="location.reload()">Muat ulang</button></div>
+<section id="v-peta">
+ <div id="intro"><div id="langit" aria-hidden="true"><i class="bintang"></i><i class="pelangi"></i><i class="surya"></i></div><div id="kBox" role="img" aria-label="Diorama kota 3D dengan pin laporan"><div id="kTip" hidden></div><div id="kCtl" class="kctl"><button data-a="zi" aria-label="Perbesar">+</button><button data-a="zo" aria-label="Perkecil">&minus;</button><button data-a="rl" aria-label="Putar ke kiri">&#8634;</button><button data-a="rr" aria-label="Putar ke kanan">&#8635;</button><button data-a="reset" aria-label="Kembalikan kamera" style="font-size:11px">Reset</button></div></div>
+  <div class="iTeks"><h1>Lingkungan lebih baik, dimulai dari kita.</h1><p>Laporkan masalah di sekitar Anda, lalu pantau sampai selesai.</p>
+  <div class="row"><button class="iUtama" data-go2="lapor">Buat laporan</button></div></div>
+  <div id="lgB" role="group" aria-label="Waktu dan cuaca di kota">
+   <button data-w="pagi" aria-label="Pagi" title="Pagi"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 4v4M9.500 6.500 12 4l2.500 2.500M4.500 11l1.500 1M19.500 11 18 12"/></svg></button><button data-w="siang" aria-label="Siang" title="Siang"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/></svg></button><button data-w="sore" aria-label="Sore" title="Sore"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 8V4M9.500 5.500 12 8l2.500-2.500M4.500 11l1.500 1M19.500 11 18 12"/></svg></button><button data-w="malam" aria-label="Malam" title="Malam"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/></svg></button><button id="bHujan" aria-pressed="false" aria-label="Hujan" title="Hujan"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15a4 4 0 0 1 0-8 5.500 5.500 0 0 1 10.500 1A3.500 3.500 0 0 1 17 15M8 18l-1 3M12.500 18l-1 3M17 18l-1 3"/></svg></button></div>
+  <div class="iProses"><small>Simulasi alur pelaporan</small><ol id="iL"><li>Dilaporkan</li><li>Diverifikasi</li><li>Dikerjakan</li><li>Selesai</li></ol><p id="iK"></p></div></div>
+ <div class="grid" id="kpi" aria-live="polite"></div>
+ <h2 id="katJ">Jenis masalah di sekitar kita</h2>
+ <div id="katB" role="group" aria-labelledby="katJ"></div>
+ <div class="bar"><input id="qAlamat" placeholder="Cari kota, jalan, atau tempat" aria-label="Cari alamat"><button id="bCari">Cari di peta</button><button id="bGps">Lokasi saya</button></div>
+ <div class="bar"><select id="fStatus" aria-label="Saring status"><option value="">Semua status</option></select><select id="fKat" aria-label="Saring kategori"><option value="">Semua kategori</option></select><input id="qNo" placeholder="Cek nomor laporan, misal SORA-000001" aria-label="Nomor laporan"><button id="bNo">Cek</button></div>
+ <div id="map" role="application" aria-label="Peta laporan"></div>
+ <h2 id="cara" style="margin-top:20px">Cara memakai SORA</h2>
+ <div class="how"><div><b>Foto</b><span>Potret masalah di sekitar Anda.</span></div><div><b>Tandai lokasinya</b><span>Ketuk peta atau pakai tombol Lokasi saya.</span></div><div><b>Kirim</b><span>Petugas memeriksa, dan Anda mendapat kabar setiap ada perkembangan.</span></div></div>
+ <h2 style="margin-top:24px">Jelajahi SORA</h2>
+ <div class="grid" id="hmCards">
+  <article class="card"><h3>Ringkasan Smart SORA</h3><div id="hmSmart"><small>Memuat...</small></div><p><button data-go2="transparan">Lihat transparansi</button></p></article>
+  <article class="card"><h3>Kegiatan komunitas</h3><div id="hmGiat"><small>Memuat...</small></div><p><button data-go2="giat">Buka pusat kegiatan</button></p></article>
+  <article class="card"><h3>SORA Junior</h3><p>Game 3D untuk anak: memilah sampah, menanam pohon, menjaga sungai, dan merawat lampu jalan. Belajar sambil bermain.</p><button class="a" data-go2="junior">Main sekarang</button></article>
+ </div>
+ <p><small>Peta: &copy; kontributor OpenStreetMap. Alamat lengkap dan patokan hanya terlihat oleh pelapor dan petugas.</small></p>
+</section>
+
+<section id="v-lapor" hidden>
+ <h1>Buat laporan</h1>
+ <div id="lQueue" class="card warn" hidden></div><div id="lGate" class="card" hidden><p>Agar laporan bisa dipantau dan Anda mendapat kabar, silakan masuk dulu. Caranya mudah dan tanpa sandi.</p><button class="a big" data-login>Masuk</button></div>
+ <form id="lf" class="card" novalidate hidden>
+  <div class="steps" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+  <h2 id="lh">Langkah 1 dari 3: Foto dan cerita</h2>
+  <fieldset data-s="0" style="border:0;padding:0;margin:0">
+   <b id="lFotoT">Foto masalah (boleh dikosongkan)</b><br><small>Hindari memotret wajah orang atau plat nomor secara jelas.</small>
+   <div class="fPilih" id="fPilih" role="group" aria-labelledby="lFotoT"><button type="button" id="bKam"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg><span>Ambil foto</span></button><button type="button" id="bGal"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m4 19 6-5 4 3 3-3 4 4"/></svg><span>Pilih dari galeri</span></button></div>
+   <input id="lKam" type="file" accept="image/*" capture="environment" hidden><input id="lFoto" type="file" accept="image/*" hidden>
+   <div id="fAda" hidden><img id="lPrev" class="f" alt="Pratinjau foto" hidden><div class="row"><button type="button" id="bFGanti">Ganti foto</button><button type="button" id="bFHapus">Hapus foto</button></div></div><p id="fInfo" role="status"></p>
+   <label for="lKat">Jenis masalah</label><select id="lKat"></select><small id="lRec"></small>
+   <label for="lTer">Perkiraan orang yang terdampak</label><select id="lTer"><option value="">Tidak tahu</option><option value="5">Kurang dari 10 orang</option><option value="30">10 sampai 49 orang</option><option value="100">50 orang atau lebih</option></select><label for="lJudul">Judul singkat</label><input id="lJudul" maxlength="80" autocomplete="off" placeholder="Contoh: Selokan tersumbat depan sekolah">
+   <label for="lDesk">Ceritakan masalahnya</label><textarea id="lDesk" rows="4" maxlength="500"></textarea><button type="button" id="bMic" hidden>Bicara</button>
+  </fieldset>
+  <fieldset data-s="1" style="border:0;padding:0;margin:0" hidden>
+   <p>Ketuk peta atau geser pin ke titik masalah. Atau tekan tombol di bawah.</p>
+   <div class="bar"><button type="button" id="pGps" class="a">Gunakan lokasi saya</button><input id="pQ" placeholder="Cari alamat" aria-label="Cari alamat"><button type="button" id="pCari">Cari</button></div>
+   <div id="pmap"></div><p id="pInfo"><small>Pin belum dipilih.</small></p>
+   <div class="cols">
+    <label>Provinsi<input id="aProv" list="dlProv" autocomplete="off"></label><label>Kota atau kabupaten<input id="aKota" autocomplete="off"></label>
+    <label>Kecamatan atau kelurahan<input id="aKec" autocomplete="off"></label><label>Nama jalan<input id="aJalan" autocomplete="off"></label>
+    <label>RT/RW (boleh kosong)<input id="aRt" maxlength="12" placeholder="03/05"></label><label>Patokan (boleh kosong)<input id="aPat" maxlength="80" placeholder="depan warung Bu Ani"></label>
+   </div><datalist id="dlProv"></datalist>
+  </fieldset>
+  <fieldset data-s="2" style="border:0;padding:0;margin:0" hidden><div id="lSum"></div><p><small>Alamat lengkap dan patokan hanya dilihat petugas. Publik hanya melihat jalan, kota, dan titik peta yang dibulatkan.</small></p></fieldset>
+  <p id="lErr" class="err" role="alert"></p>
+  <div class="row"><button type="button" id="lBack" hidden>Kembali</button><button type="submit" class="a big" id="lNext" style="flex:1">Lanjut</button></div>
+ </form>
+ <div id="lDone" class="card" hidden></div>
+</section>
+
+<section id="v-daftar" hidden>
+ <h1>Daftar laporan</h1>
+ <div class="row"><button id="tAll" class="p">Semua laporan</button><button id="tMine">Laporan saya</button></div>
+ <div class="cariL"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="dQ" type="search" placeholder="Cari judul, jalan, kota, atau nomor" aria-label="Cari laporan" autocomplete="off"></div>
+ <div class="saring"><select id="dSt" aria-label="Saring status"><option value="">Semua status</option><option value="aktif">Masih aktif</option></select><select id="dKat" aria-label="Saring jenis masalah"><option value="">Semua jenis</option></select><select id="dUrut" aria-label="Urutkan"><option value="baru">Terbaru</option><option value="lama">Terlama</option><option value="dukung">Dukungan terbanyak</option></select></div>
+ <p id="dInfo" role="status"></p><div id="list"></div>
+</section>
+
+<section id="v-giat" hidden>
+ <h1>Kegiatan komunitas</h1>
+ <div class="grid" id="evs"></div>
+ <form id="ef" class="card" style="margin-top:12px" novalidate><h2>Buat kegiatan baru</h2>
+  <label>Nama kegiatan<input id="eN" maxlength="60" placeholder="Kerja bakti bersihkan selokan"></label><label>Tanggal<input id="eT" type="date"></label><label>Lokasi<input id="eL" maxlength="80" placeholder="Balai warga RT 03"></label>
+  <p id="eErr" class="err" role="alert"></p><button class="p">Tambah kegiatan</button></form>
+</section>
+
+
+
+<section id="v-admin" hidden>
+ <h1>Panel admin</h1>
+ <div class="row" id="aTabs"><button data-t="antre" class="p">Antrean</button><button data-t="wawasan">Wawasan</button><button data-t="pengguna">Pengguna</button><button data-t="moderasi">Moderasi</button><button data-t="audit">Log audit</button></div>
+ <div id="aBody" style="margin-top:12px"></div>
+</section>
+<section id="v-tugas" hidden><h1>Tugas saya</h1><p>Daftar laporan yang ditugaskan kepada Anda. Ketuk untuk melihat lokasi, menerima tugas, dan mengunggah bukti.</p><div id="tList"></div></section>
+<section id="v-transparan" hidden><h1>Transparansi dan dampak</h1><p>Semua angka dihitung langsung dari database SORA. Tidak ada data pribadi yang ditampilkan.</p><div id="tBody" aria-live="polite"></div></section>
+<section id="v-smart" hidden><h1>Smart SORA</h1><p>Analisis untuk membantu admin mengambil keputusan: prioritas, kemungkinan laporan ganda, hotspot, rekomendasi, dan performa.</p><div id="smBody"></div></section>
+<section id="v-junior" hidden><h1>SORA Junior</h1><p>Game edukasi lingkungan untuk anak. Pencapaian di sini hanya untuk belajar dan <b>tidak dihitung</b> sebagai dampak nyata.</p><div id="jBody"></div></section>
+<section id="v-notif" hidden>
+ <h1>Notifikasi</h1><button id="bRead">Tandai semua sudah dibaca</button><div id="nlist"></div>
+</section>
+<div id="kData" hidden>
+ <div class="bar"><select id="kArea" aria-label="Pilih wilayah"></select><select id="kKat" aria-label="Penyaring jenis masalah"><option value="">Semua jenis masalah</option><option>Sampah menumpuk</option><option>Jalan rusak</option><option>Lampu jalan mati</option><option>Saluran tersumbat</option><option>Fasilitas rusak</option><option>Lingkungan lainnya</option></select><select id="kSt" aria-label="Penyaring status"><option value="">Semua status</option><option value="aktif">Masih aktif</option><option value="selesai">Selesai</option></select><select id="kPer" aria-label="Penyaring periode"><option value="0">Semua waktu</option><option value="30">30 hari terakhir</option><option value="90">90 hari terakhir</option><option value="365">1 tahun terakhir</option></select></div>
+ <div class="row" id="kModes" role="group" aria-label="Mode tampilan"><button data-m="normal" class="p">Kota normal</button><button data-m="lingkungan">Masalah lingkungan</button><button data-m="bersih">Kota bersih</button><button data-m="infra">Infrastruktur</button><button data-m="komunitas">Kegiatan</button></div>
+ <div id="kWrap"><div>
+  <div id="kFallback" class="card" hidden><p id="kFallbackNote"><small>Tampilan 2D hemat data.</small></p><div id="kGrid" class="grid"></div><p><button class="a" onclick="go('peta')">Buka Peta Laporan</button></p></div>
+  <div class="row" style="margin-top:8px"><button id="k2d">Tampilan 2D</button><label style="margin:0;font-weight:500">Kualitas grafis <select id="kQ" style="width:auto"><option value="hemat">Hemat</option><option value="normal">Normal</option><option value="tinggi">Tinggi</option></select></label></div></div>
+  <aside><div class="card" id="kSum" aria-live="polite"></div><div class="card" id="kInfo" style="margin-top:10px" aria-live="polite">Pilih wilayah, lalu ketuk pin di kota.</div>
+   <div class="card" style="margin-top:10px"><b>Legenda</b><p class="leg"><span style="background:#d99a00"></span>Diajukan <span style="background:#f26a1b"></span>Terverifikasi <span style="background:#2f7bff"></span>Ditugaskan <span style="background:#7c4dd6"></span>Dikerjakan <span style="background:#12a866"></span>Selesai (bendera)</p><p class="leg"><span class="sq" style="background:#e8590c"></span>Sampah <span class="sq" style="background:#d6336c"></span>Jalan <span class="sq" style="background:#f5b301"></span>Lampu <span class="sq" style="background:#1c7ed6"></span>Saluran <span class="sq" style="background:#7c4dd6"></span>Fasilitas <span class="sq" style="background:#12a866"></span>Lingkungan</p><small>Cincin merah: masalah berulang. Cincin oranye pada pin: melewati tenggat.</small></div></aside></div>
+ <p><small>Maket abstrak: letak pin relatif terhadap wilayah yang dipilih, bukan peta berskala (peta geografis ada di halaman Peta). Bangunan hanya hiasan. Sektor A1 sampai C3 adalah pembagian wilayah yang dipilih menjadi 9 bagian, dan semua angkanya dihitung dari laporan di database.</small></p>
+</div>
+</main>
+
+<dialog id="dl" closedby="any" aria-labelledby="dlT">
+ <div class="lHead"><img src="assets/logo-putih.png" alt="" width="64" height="64"><h2 id="dlT">Masuk ke SORA</h2><p>Laporkan, pantau, dan lihat kota Anda membaik.</p></div>
+ <div class="lBody"><button class="big lG" id="bGoogle"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.500 0 6.700 1.200 9.200 3.600l6.900-6.900C35.900 2.400 30.500 0 24 0 14.600 0 6.500 5.400 2.600 13.200l8 6.200C12.400 13.700 17.700 9.500 24 9.500z"/><path fill="#4285F4" d="M47 24.500c0-1.600-.2-3.100-.4-4.500H24v9h12.900c-.6 3-2.200 5.500-4.800 7.200l7.700 6C44.400 38 47 31.800 47 24.500z"/><path fill="#FBBC05" d="M10.500 28.600a14.500 14.500 0 0 1 0-9.200l-8-6.200a24 24 0 0 0 0 21.600z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.500-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-8 6.200C6.500 42.600 14.600 48 24 48z"/></svg><span>Lanjutkan dengan Google</span></button>
+ <p id="gMsg" class="err" role="alert"></p>
+ <p class="lAtau"><small>atau pakai email, tanpa sandi</small></p>
+ <form id="mf" novalidate><label for="mEmail">Alamat email</label><input id="mEmail" type="email" inputmode="email" autocomplete="email" placeholder="nama@email.com">
+ <p id="mMsg" role="status"></p><button class="a big">Kirim tautan masuk</button></form>
+ <p><small>Buka email lalu ketuk tautannya. Jika belum ada, periksa folder Spam.</small></p>
+ <button id="dlX" class="big lX">Lihat peta saja dulu</button></div></dialog>
+
+<dialog id="dd" closedby="any" aria-label="Detail laporan"><div id="ddb"></div><button id="ddX" class="big" style="margin-top:12px">Tutup</button></dialog>
+
+<dialog id="dv" closedby="any" aria-labelledby="dvT"><form id="vf" novalidate><h2 id="dvT">Daftar relawan</h2><p id="vt" class="chip" style="background:var(--ac)"></p>
+ <label>Nama lengkap<input id="vn" maxlength="60" autocomplete="name"></label><label>Usia<input id="va" type="text" inputmode="numeric" maxlength="2"></label>
+ <label>Pekerjaan<input id="vp" list="vpl" maxlength="50"><datalist id="vpl"><option>Pelajar<option>Mahasiswa<option>Karyawan swasta<option>Wiraswasta<option>Pegawai negeri<option>Ibu rumah tangga<option>Petani atau nelayan</datalist></label>
+ <label>Nomor WhatsApp (tidak ditampilkan publik)<input id="vw" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="081234567890"></label>
+ <label>Kota atau kabupaten tempat tinggal<input id="vk" maxlength="60" autocomplete="address-level2"></label>
+ <label>Peran yang diminati<select id="vr"><option>Membersihkan<option>Menanam<option>Dokumentasi<option>Logistik dan konsumsi<option>Pertolongan pertama<option>Koordinator lapangan</select></label>
+ <label>Alasan ikut (boleh kosong)<textarea id="vm" maxlength="200" rows="2"></textarea></label>
+ <label style="display:flex;gap:10px;align-items:flex-start"><input id="vc" type="checkbox" style="width:28px;min-height:28px"><span>Saya setuju datanya dipakai panitia untuk kegiatan ini. Nomor WhatsApp tidak dibagikan ke publik.</span></label>
+ <p id="vErr" class="err" role="alert"></p><button class="a big">Kirim pendaftaran</button> <button type="button" id="vX" class="big" style="margin-top:8px">Batal</button></form></dialog>
+
+<dialog id="dc" closedby="any" aria-label="Sertifikat"><div id="cb"></div><p><small>Ambil tangkapan layar untuk menyimpan sertifikat.</small></p><button id="dcX" class="big">Tutup</button></dialog>
+
+<dialog id="dm" closedby="any" aria-labelledby="dmT"><h2 id="dmT">Menu lainnya</h2>
+ <div class="ubin"><button data-go="transparan" style="--k:#7a3fd0">Transparansi dan dampak</button><button data-go="junior" style="--k:#c2410c">SORA Junior (game anak)</button><button data-go="notif" style="--k:#a3286f">Notifikasi</button><button data-besar aria-pressed="false" style="--k:#1d5fd6">Huruf besar</button>
+ <button id="mAdmin" data-go="admin" style="--k:#0b1f3a" hidden>Panel admin</button><button id="mSmart" data-go="smart" style="--k:#0b7a49" hidden>Smart SORA (analisis)</button><button id="mTugas" data-go="tugas" style="--k:#0b7a49" hidden>Tugas saya</button></div>
+ <h3 id="kurJ">Efek kursor dan sentuhan</h3><div id="kurB" class="row" role="group" aria-labelledby="kurJ"><button data-k="cairan">Cairan</button><button data-k="pita">Pita warna</button><button data-k="daun">Daun</button><button data-k="gelembung">Gelembung</button><button data-k="mati">Matikan</button></div>
+ <button class="big p" id="dmX">Tutup</button></dialog>
+<dialog id="dp" closedby="any" aria-labelledby="dpN"><div id="dpB"></div><button id="dpX" class="big">Tutup</button></dialog>
+<div id="gm" hidden style="position:fixed;inset:0;z-index:1200;background:#bfe6ff;touch-action:none"><div id="gcv" style="position:absolute;inset:0"></div>
+<div style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;right:10px;display:flex;gap:8px;pointer-events:none"><div class="card gc" id="gst" style="position:static;padding:10px 14px;font-size:14px"></div><button id="gpause" style="margin-left:auto;pointer-events:auto;height:44px">Jeda</button></div>
+<div class="card gc" id="gprompt" style="left:50%;transform:translateX(-50%);bottom:150px;padding:8px 16px;font-size:14px;text-align:center" hidden></div>
+<div class="card gc" id="gtoast" style="left:50%;transform:translateX(-50%);top:90px;padding:10px 16px;max-width:92vw;text-align:center" hidden></div>
+<div id="joy"><i id="knob"></i></div><button id="gact" class="p">Aksi</button>
+<div class="card gc" id="gp" hidden style="inset:20% 0 auto 0;margin:auto;width:min(420px,92vw);text-align:center"></div>
+<div class="card gc" id="gt" hidden style="inset:15% 0 auto 0;margin:auto;width:min(440px,92vw)"><h3>Halo, Sora Explorer!</h3><p>1. Gerakkan karakter: tombol W A S D, atau joystick di layar.<br>2. Dekati sampah berkilau, tekan E (atau tombol Aksi) untuk mengambilnya.<br>3. Bawa ke tempat sampah yang tepat: hijau organik, biru anorganik, merah berbahaya.<br>4. Dekati tanah cokelat untuk menanam pohon.<br>5. Geser layar untuk memutar kamera. Esc untuk jeda.</p><button class="p" id="gstart">Mulai bermain</button></div></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="vendor/supabase.js"></script>
+<script src="vendor/leaflet.min.js"></script>
+<script src="vendor/leaflet.markercluster.min.js"></script>
+<script>if(!window.supabase)document.getElementById("mati").hidden=false</script>
+<script src="js/core.js"></script>
+<script src="js/riwayat.js"></script>
+<script src="js/antrean.js"></script>
+<script src="js/kerja.js"></script>
+<script src="js/komunitas.js"></script>
+<script src="js/publik.js"></script>
+<script src="js/smart.js"></script>
+<script src="js/kota3d.js"></script>
+<script src="js/junior.js"></script>
+<script src="js/cairan.js"></script>
+<script src="js/hidup.js"></script>
+<script src="js/start.js"></script>
+</body>
+</html>
